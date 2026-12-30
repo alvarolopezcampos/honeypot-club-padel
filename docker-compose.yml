@@ -1,0 +1,65 @@
+# Honeypot del Club de Padel Los Olmos - 2º ASIR (SAD)
+# olmos-srv01 es el servidor antiguo del club: tras migrar a srv02 (octubre 2026) se ha dejado
+# como maquina senuelo. Nadie legitimo entra ya en el: cualquier login es sospechoso.
+# Red aislada: sin salida a Internet ni puertos publicados en el host.
+
+services:
+  honeypot:
+    image: cowrie/cowrie:latest
+    container_name: olmos-srv01
+    hostname: olmos-srv01
+    environment:
+      COWRIE_HONEYPOT_HOSTNAME: olmos-srv01
+      COWRIE_SHELL_FILESYSTEM: /cowrie/lab/fs.pickle
+      # Valores por defecto de Cowrie cambiados por otros coherentes con Debian 12.6
+      COWRIE_SSH_VERSION: "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3"
+      COWRIE_SHELL_KERNEL_VERSION: "6.1.0-22-amd64"
+      COWRIE_SHELL_KERNEL_BUILD_STRING: "#1 SMP PREEMPT_DYNAMIC Debian 6.1.94-1 (2024-06-21)"
+      COWRIE_SHELL_SSH_VERSION: "OpenSSH_9.2p1 Debian-2+deb12u3, OpenSSL 3.0.13 30 Jan 2024"
+      # SSH en el 22 de siempre, que es donde el exmonitor lo conoce
+      COWRIE_SSH_LISTEN_ENDPOINTS: "tcp:22:interface=0.0.0.0"
+      COWRIE_TELNET_ENABLED: "no"
+    volumes:
+      - cowrie-var:/cowrie/cowrie-git/var
+      - ./cowrie/userdb.txt:/cowrie/cowrie-git/etc/userdb.txt:ro
+      - ./cowrie/fs.pickle:/cowrie/lab/fs.pickle:ro
+    networks:
+      club:
+        ipv4_address: 172.28.10.11
+    restart: unless-stopped
+
+  # El portatil del exmonitor (y desde donde se simula el bot con hydra)
+  intruso:
+    build: ./tools
+    container_name: intruso
+    hostname: portatil-ruben
+    networks:
+      club:
+        ipv4_address: 172.28.10.77
+    stdin_open: true
+    tty: true
+
+  # Equipo de Sistemas Ebro: ve los logs en solo lectura y guarda las alertas aparte
+  analista:
+    build: ./tools
+    container_name: analista
+    hostname: sistemas-ebro
+    volumes:
+      - cowrie-var:/cowrie-var:ro
+      - ./evidencias:/evidencias
+    networks:
+      club:
+        ipv4_address: 172.28.10.50
+    stdin_open: true
+    tty: true
+
+networks:
+  club:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+
+volumes:
+  cowrie-var:

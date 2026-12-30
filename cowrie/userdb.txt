@@ -1,0 +1,9 @@
+# Formato: usuario:x:password   (! delante = rechazada). Solo ASCII.
+# root no aparece: cualquier login como root falla (Cowrie por defecto acepta casi todo, y eso delata).
+#
+# TRAMPA 1 - cuenta del exmonitor, despedido el 30/09/2026. Nadie legitimo la usa ya.
+rsanz:x:Bandeja.2025
+# Cuenta generica del soporte externo con contrasena por defecto: la puerta del bot.
+soporte:x:soporte
+# TRAMPA 2 - solo aparece en /opt/reservas/backup_bd.sh. Si alguien entra con ella, ha leido ese script.
+svc-backup:x:Cop1as-Olmos24

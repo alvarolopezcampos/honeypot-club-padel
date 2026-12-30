@@ -1,0 +1,3 @@
+# Finales de linea LF: los scripts se ejecutan en contenedores Linux
+* text=auto eol=lf
+*.pickle binary

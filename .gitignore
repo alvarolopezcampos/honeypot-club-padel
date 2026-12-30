@@ -1,0 +1,6 @@
+# Registros de cada partida
+evidencias/*
+!evidencias/.gitkeep
+
+# Copia temporal del sistema de ficheros de Cowrie
+cowrie/base.pickle
